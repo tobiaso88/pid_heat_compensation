@@ -12,6 +12,10 @@ ATTR_COMPENSATED_TEMP = "compensated_outdoor_temperature"
 CONF_INDOOR_SENSOR = "indoor_temp_entity"
 CONF_OUTDOOR_SENSOR = "outdoor_temp_entity"
 
+# Options
+CONF_FREEZE_CAP = "freeze_cap_enabled"
+
 # Default values
 DEFAULT_NAME = "PID Heat Compensation"
 MAX_TEMP_DIFFERENCE = 10.0
+DEFAULT_FREEZE_CAP = True

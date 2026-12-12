@@ -85,6 +85,8 @@ mode: single
 - OFF disables compensation immediately; it does not switch off the heat pump.
 - PID resumes with a reset integral and timer after OFF, sensor failure, or a zero weather factor.
 - The final correction is limited to ±10 °C, including the weather factor. The integral limits follow the multiplier and the existing freezing cap.
+- Freezing cap: while the real outdoor temperature is below 0 °C, the compensated temperature is capped at 0 °C (heat pump protection). For other heat sources, e.g. district heating, it can be disabled under Settings → Devices & services → PID Heat Compensation → Configure. Enabled by default.
+- The indoor and outdoor sensors can be changed later under Configure as well, e.g. after renaming a sensor's entity ID, without removing the integration.
 - Weather Factor accepts 0–2. Zero disables compensation. Previously saved negative or invalid values fall back to 1.
 
 The example automation skips unavailable values. It cannot clear a value already stored in the external device: configure the device's watchdog or physical-sensor fallback separately if supported. Sensor failures here mean missing, unavailable, unknown, or non-finite readings; a sensor that keeps reporting a plausible but frozen value is not detected.

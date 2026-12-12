@@ -11,8 +11,10 @@ from homeassistant.helpers.event import async_track_state_change_event
 
 from .const import (
     ATTR_COMPENSATED_TEMP,
+    CONF_FREEZE_CAP,
     CONF_INDOOR_SENSOR,
     CONF_OUTDOOR_SENSOR,
+    DEFAULT_FREEZE_CAP,
     DOMAIN,
     MAX_TEMP_DIFFERENCE
 )
@@ -71,6 +73,8 @@ class PIDClimateController(ClimateEntity, RestoreEntity):
         self._attr_name = config.get("name")
         self._indoor_sensor = config[CONF_INDOOR_SENSOR]
         self._outdoor_sensor = config[CONF_OUTDOOR_SENSOR]
+        # Keep T_comp <= 0 °C while freezing outside (heat pump protection).
+        self._freeze_cap = bool(config.get(CONF_FREEZE_CAP, DEFAULT_FREEZE_CAP))
 
         # State variables
         self._attr_target_temperature = self.DEFAULT_TARGET_TEMP
@@ -206,7 +210,7 @@ class PIDClimateController(ClimateEntity, RestoreEntity):
         # integral limits to the actuator limits, including the freezing cap.
         limit = self.MAX_TEMP_DIFFERENCE / self._weather_factor
         upper = limit
-        if T_real_outdoor < 0:
+        if self._freeze_cap and T_real_outdoor < 0:
             upper = min(upper, -T_real_outdoor / self._weather_factor)
         self.pid.output_limits = (-limit, upper)
         # Reset elapsed time and integral after OFF or missing sensor input.
@@ -223,8 +227,9 @@ class PIDClimateController(ClimateEntity, RestoreEntity):
 
             # --- IMPLEMENTATION OF SAFETY CONSTRAINTS (Clamping) ---
 
-            # Rule: If it is freezing outside, the simulated value must not be positive.
-            if T_real_outdoor < 0:
+            # Rule: If it is freezing outside, the simulated value must not be positive
+            # (unless disabled in options, e.g. for non-heat-pump heat sources).
+            if self._freeze_cap and T_real_outdoor < 0:
                 # T_comp must not be greater than 0.0
                 T_comp = min(0.0, T_comp)
 
@@ -284,6 +289,7 @@ class PIDClimateController(ClimateEntity, RestoreEntity):
             "PID_setpoint": self.pid.setpoint,
             "real_outdoor_temperature": self._real_outdoor_temp_value,
             "weather_factor": self._weather_factor,
+            "freeze_cap_enabled": self._freeze_cap,
         }
         return attributes
 
