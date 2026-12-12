@@ -188,6 +188,23 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         await self.update(seconds=3600)
         self.assertEqual(self.controller._compensated_temp_value, 15)
 
+    async def test_freeze_cap_default_on_and_can_be_disabled(self):
+        self.values['sensor.indoor'] = state(23)
+        await self.update()
+        self.assertTrue(self.controller.extra_state_attributes['freeze_cap_enabled'])
+        self.assertEqual(self.controller._compensated_temp_value, 0)
+        self.assertEqual(self.controller.pid.output_limits, (-10, 5))
+
+        self.entry.options = {'freeze_cap_enabled': False}
+        self.controller = climate.PIDClimateController(self.hass, self.entry)
+        self.controller.pid.time_fn = lambda: self.now
+        self.controller.pid.setpoint = 20
+        self.controller.pid.tunings = (-2, 0, 0)
+        await self.update()
+        self.assertFalse(self.controller.extra_state_attributes['freeze_cap_enabled'])
+        self.assertEqual(self.controller._compensated_temp_value, 1)
+        self.assertEqual(self.controller.pid.output_limits, (-10, 10))
+
     async def test_zero_factor_disables_pid_and_negative_factor_does_not_reverse(self):
         self.values['number.test_weather_factor'] = state(0)
         await self.update()
