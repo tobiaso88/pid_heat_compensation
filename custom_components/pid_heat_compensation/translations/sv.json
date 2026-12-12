@@ -19,12 +19,12 @@
     "options": {
         "step": {
             "init": {
-                "title": "Tune PID Settings",
+                "title": "Inställningar för PID Heat Compensation",
                 "data": {
-                    "kp_entity": "P-Faktor entitet",
-                    "ki_entity": "I-Faktor entitet",
-                    "kd_entity": "D-Faktor entitet",
-                    "weather_factor_entity": "Väder faktor entitet"
+                    "freeze_cap_enabled": "Frysgräns: håll kompenserad temperatur på högst 0 °C när det är minusgrader ute"
+                },
+                "data_description": {
+                    "freeze_cap_enabled": "Rekommenderas för värmepumpar (avfrostning / frysskydd). Stäng av för andra värmekällor, t.ex. fjärrvärme, så att regulatorn kan minska värmen runt 0 °C."
                 }
             }
         }

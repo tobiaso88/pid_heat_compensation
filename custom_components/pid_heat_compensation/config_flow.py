@@ -2,11 +2,14 @@ import logging
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.const import CONF_NAME
+from homeassistant.core import callback
 from homeassistant.helpers.selector import selector
 
 from .const import (
+    CONF_FREEZE_CAP,
     CONF_INDOOR_SENSOR,
     CONF_OUTDOOR_SENSOR,
+    DEFAULT_FREEZE_CAP,
     DEFAULT_NAME,
     DOMAIN
 )
@@ -35,4 +38,25 @@ class PIDHeatCompensationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="user",
             data_schema=STEP_USER_DATA_SCHEMA,
             errors={},
+        )
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        return PIDHeatCompensationOptionsFlow()
+
+
+class PIDHeatCompensationOptionsFlow(config_entries.OptionsFlow):
+    """Options that change controller behavior after setup."""
+
+    async def async_step_init(self, user_input=None):
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+
+        current = self.config_entry.options.get(CONF_FREEZE_CAP, DEFAULT_FREEZE_CAP)
+        return self.async_show_form(
+            step_id="init",
+            data_schema=vol.Schema({
+                vol.Required(CONF_FREEZE_CAP, default=current): bool,
+            }),
         )
