@@ -16,14 +16,14 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+TEMP_SENSOR_SELECTOR = selector(
+    {"entity": {"domain": "sensor", "device_class": "temperature"}}
+)
+
 STEP_USER_DATA_SCHEMA = vol.Schema({
     vol.Required(CONF_NAME, default=DEFAULT_NAME): str,
-    vol.Required(CONF_INDOOR_SENSOR): selector(
-        {"entity": {"domain": "sensor", "device_class": "temperature"}}
-    ),
-    vol.Required(CONF_OUTDOOR_SENSOR): selector(
-        {"entity": {"domain": "sensor", "device_class": "temperature"}}
-    ),
+    vol.Required(CONF_INDOOR_SENSOR): TEMP_SENSOR_SELECTOR,
+    vol.Required(CONF_OUTDOOR_SENSOR): TEMP_SENSOR_SELECTOR,
 })
 
 class PIDHeatCompensationConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -53,10 +53,21 @@ class PIDHeatCompensationOptionsFlow(config_entries.OptionsFlow):
         if user_input is not None:
             return self.async_create_entry(data=user_input)
 
-        current = self.config_entry.options.get(CONF_FREEZE_CAP, DEFAULT_FREEZE_CAP)
+        # Options override the sensors chosen at setup (climate merges data + options),
+        # so a sensor can be replaced or renamed without re-adding the integration.
+        current = {**self.config_entry.data, **self.config_entry.options}
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema({
-                vol.Required(CONF_FREEZE_CAP, default=current): bool,
+                vol.Required(
+                    CONF_INDOOR_SENSOR, default=current[CONF_INDOOR_SENSOR]
+                ): TEMP_SENSOR_SELECTOR,
+                vol.Required(
+                    CONF_OUTDOOR_SENSOR, default=current[CONF_OUTDOOR_SENSOR]
+                ): TEMP_SENSOR_SELECTOR,
+                vol.Required(
+                    CONF_FREEZE_CAP,
+                    default=current.get(CONF_FREEZE_CAP, DEFAULT_FREEZE_CAP),
+                ): bool,
             }),
         )

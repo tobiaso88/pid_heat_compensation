@@ -21,9 +21,13 @@
             "init": {
                 "title": "Inställningar för PID Heat Compensation",
                 "data": {
+                    "indoor_temp_entity": "Sensor för inomhustemperatur",
+                    "outdoor_temp_entity": "Sensor för utomhustemperatur",
                     "freeze_cap_enabled": "Frysgräns: håll kompenserad temperatur på högst 0 °C när det är minusgrader ute"
                 },
                 "data_description": {
+                    "indoor_temp_entity": "Ändra om sensorn byts ut eller får nytt entitets-ID.",
+                    "outdoor_temp_entity": "Ändra om sensorn byts ut eller får nytt entitets-ID.",
                     "freeze_cap_enabled": "Rekommenderas för värmepumpar (avfrostning / frysskydd). Stäng av för andra värmekällor, t.ex. fjärrvärme, så att regulatorn kan minska värmen runt 0 °C."
                 }
             }

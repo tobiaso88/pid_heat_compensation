@@ -21,9 +21,13 @@
             "init": {
                 "title": "PID Heat Compensation Options",
                 "data": {
+                    "indoor_temp_entity": "Indoor Temperature Sensor",
+                    "outdoor_temp_entity": "Outdoor Temperature Sensor",
                     "freeze_cap_enabled": "Freeze cap: keep compensated temperature at or below 0 °C when it is freezing outside"
                 },
                 "data_description": {
+                    "indoor_temp_entity": "Change this if the sensor is replaced or its entity ID is renamed.",
+                    "outdoor_temp_entity": "Change this if the sensor is replaced or its entity ID is renamed.",
                     "freeze_cap_enabled": "Recommended for heat pumps (defrost / frost protection). Disable for other heat sources, e.g. district heating, so the controller can reduce heat around 0 °C."
                 }
             }
