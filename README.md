@@ -49,6 +49,8 @@ In `number.py`, you will find the primary parameters that dictate how the system
 | **Ki** | Integral | Eliminates residual error over time. Prevents the temperature from "stalling" just below the target. | `0` |
 | **Kd** | Derivative | Dampens the reaction if the temperature changes too quickly, preventing "overshoot." | `0` |
 
+Kp and Weather Factor use a step of `0.01`, Ki `0.0001` and Kd `0.001`. The PID integrates over seconds, so useful Ki values on slow systems (e.g. floor heating or district heating) are often around `-0.001` or smaller.
+
 ## Automation Example
 
 To send the calculated value to your heat pump, trigger on sensor changes and retry every 15 minutes. Replace both entity IDs with your own.

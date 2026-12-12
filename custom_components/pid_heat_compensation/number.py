@@ -10,8 +10,8 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
     # Vi skapar en lista med de parametrar vi vill kunna styra
     entities = [
         PIDParameterNumber(config_entry, "Kp", -2.0, -10.0, 10.0),
-        PIDParameterNumber(config_entry, "Ki", 0.0, -5.0, 5.0),
-        PIDParameterNumber(config_entry, "Kd", 0.0, -5.0, 5.0),
+        PIDParameterNumber(config_entry, "Ki", 0.0, -5.0, 5.0, step=0.0001),
+        PIDParameterNumber(config_entry, "Kd", 0.0, -5.0, 5.0, step=0.001),
         PIDParameterNumber(config_entry, "Weather Factor", 1.0, 0.0, 2.0),
     ]
     async_add_entities(entities)
@@ -19,7 +19,7 @@ async def async_setup_entry(hass, config_entry, async_add_entities):
 class PIDParameterNumber(NumberEntity, RestoreEntity):
     """En entitet som ersätter input_number för PID-inställningar."""
 
-    def __init__(self, config_entry, name, initial_value, min_val, max_val):
+    def __init__(self, config_entry, name, initial_value, min_val, max_val, step=0.01):
         self._config_entry = config_entry
         self._config_entry_id = config_entry.entry_id
         self._attr_name = f"{config_entry.title} {name}"
@@ -27,7 +27,8 @@ class PIDParameterNumber(NumberEntity, RestoreEntity):
         self._attr_native_value = initial_value
         self._attr_native_min_value = min_val
         self._attr_native_max_value = max_val
-        self._attr_native_step = 0.01
+        # Ki needs finer resolution: simple-pid integrates per second.
+        self._attr_native_step = step
         self._attr_mode = NumberMode.BOX  # Gör att man kan skriva in värdet exakt
 
         # Vi kategoriserar dessa som 'config' så de inte skräpar ner vanliga vyer

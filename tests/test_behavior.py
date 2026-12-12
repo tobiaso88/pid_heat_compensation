@@ -206,6 +206,16 @@ class ControllerTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             await entity.async_set_native_value(-1)
 
+    async def test_ki_and_kd_allow_fine_steps(self):
+        add_entities = Mock()
+        await number.async_setup_entry(self.hass, self.entry, add_entities)
+        steps = {e._attr_name: e._attr_native_step for e in add_entities.call_args.args[0]}
+        self.assertEqual(steps, {'Test Kp': 0.01, 'Test Ki': 0.0001,
+                                 'Test Kd': 0.001, 'Test Weather Factor': 0.01})
+        ki = next(e for e in add_entities.call_args.args[0] if e._attr_name == 'Test Ki')
+        await ki.async_set_native_value(-0.0015)
+        self.assertEqual(ki._attr_native_value, -0.0015)
+
     async def test_restart_restores_target_and_off_mode(self):
         self.controller.last_state = state('off', temperature=22)
         constants = SimpleNamespace(STATE_UNAVAILABLE='unavailable', STATE_UNKNOWN='unknown')
